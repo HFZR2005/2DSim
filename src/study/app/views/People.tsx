@@ -10,11 +10,8 @@ import {
   fetchShares,
   joinRoster,
   removeRosterMember,
-  type JoinedRoster,
-  type OwnedRoster,
-  type ShareRecord,
-  type ViewerInfo,
 } from '../api';
+import type { JoinedRoster, OwnedRoster, ShareRecord, ViewerInfo } from '../types';
 import { ActionButton, useActionStatus } from '../ActionButton';
 import { Avatar } from '../Avatar';
 

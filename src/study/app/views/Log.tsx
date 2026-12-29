@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'preact/hooks';
 import { CONFIDENCE, type Confidence } from '../../signal';
 import { SUGGESTED_TYPES } from '../../taskType';
-import { createSession, createTest, type SessionRecord, type TestRecord } from '../api';
+import { createSession, createTest } from '../api';
+import type { SessionRecord, TestRecord } from '../types';
 import { ActionButton, useActionStatus } from '../ActionButton';
 import { NotePad } from '../notes/NotePad';
 

@@ -10,14 +10,16 @@ import {
   fetchTopics,
   logout,
   type ApplicationRecord,
-  type CalendarFeed,
-  type OwnedRoster,
-  type SessionRecord,
-  type StudentSummary,
-  type SubjectStat,
-  type TestRecord,
-  type ViewerInfo,
 } from './api';
+import type {
+  CalendarFeed,
+  OwnedRoster,
+  SessionRecord,
+  StudentSummary,
+  SubjectStat,
+  TestRecord,
+  ViewerInfo,
+} from './types'
 import { ActionButton, useActionStatus } from './ActionButton';
 import { Avatar } from './Avatar';
 import { dayKey, streakFromDates } from './format';

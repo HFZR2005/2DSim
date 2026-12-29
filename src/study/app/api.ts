@@ -1,76 +1,15 @@
 import type { Confidence } from '../signal';
-
-export type StudentSummary = {
-  id: string;
-  display_name: string;
-  created_at: string;
-  sessionCount: number;
-  testCount: number;
-  averageSignal: number | null;
-  lastStudied: string | null;
-  hasCalendar: boolean;
-  picture: string | null;
-};
-
-export type CalendarEvent = {
-  title: string;
-  start: string;
-  end: string;
-  allDay: boolean;
-  location: string | null;
-};
-
-export type CalendarFeed = {
-  connected: boolean;
-  canEdit: boolean;
-  source: 'url' | 'file' | null;
-  feedUrl: string | null;
-  events: CalendarEvent[];
-  error: string | null;
-};
-
-export type SessionRecord = {
-  id: string;
-  student_id: string;
-  subject: string;
-  topic: string;
-  type: string;
-  score: string | null;
-  confidence: string | null;
-  note: string | null;
-  created_at: string;
-  signal: number;
-};
-
-export type TopicStat = {
-  name: string;
-  count: number;
-  averageSignal: number | null;
-  trend: 'up' | 'down' | 'flat';
-  lastStudied: string;
-};
-
-export type SubjectStat = {
-  subject: string;
-  count: number;
-  averageSignal: number | null;
-  topics: TopicStat[];
-  tracks: TopicStat[];
-};
-
-export type TestRecord = {
-  id: string;
-  student_id: string;
-  subject: string;
-  track: string;
-  title: string;
-  type: string;
-  score: string | null;
-  confidence: string | null;
-  note: string | null;
-  created_at: string;
-  signal: number;
-};
+import type {
+  StudentSummary,
+  CalendarFeed,
+  SessionRecord,
+  SubjectStat,
+  TestRecord,
+  ViewerInfo,
+  OwnedRoster,
+  JoinedRoster,
+  ShareRecord
+} from './types';
 
 async function request<T>(input: RequestInfo, init?: RequestInit): Promise<T> {
   const response = await fetch(input, {
@@ -101,15 +40,15 @@ export function fetchSessions(studentId?: string, subject?: string) {
   if (studentId) params.set('student', studentId);
   if (subject) params.set('subject', subject);
   const query = params.toString();
-  return request<{ sessions: SessionRecord[]; subjects: string[] }>(
-    `/api/study/sessions${query ? `?${query}` : ''}`,
-  );
+  const url = `/api/study/sessions${query ? `?${query}` : ''}`
+  return request<{ sessions: SessionRecord[]; subjects: string[] }>(url);
 }
 
 export function fetchTopics(studentId: string, subject?: string) {
   const params = new URLSearchParams({ student: studentId });
   if (subject) params.set('subject', subject);
-  return request<{ subjects: SubjectStat[] }>(`/api/study/topics?${params}`);
+  const url = `/api/study/topics?${params}`
+  return request<{ subjects: SubjectStat[] }>(url);
 }
 
 export function createSession(
@@ -208,39 +147,6 @@ export function deleteSubject(studentId: string, subject: string) {
   );
 }
 
-export type ViewerInfo =
-  | { role: 'staff'; userId: string }
-  | { role: 'supervisor'; userId: string; studentId?: string; studentIds: string[]; writableIds: string[] }
-  | { role: 'student'; userId: string; studentId: string }
-  | { role: 'viewer'; userId: string; studentIds: string[] }
-  | { role: 'pending'; userId: string };
-
-export type RosterMember = {
-  id: string;
-  display_name: string;
-  picture: string | null;
-};
-
-export type OwnedRoster = {
-  id: string;
-  name: string;
-  join_code: string;
-  owner_email: string;
-  members: RosterMember[];
-};
-
-export type JoinedRoster = {
-  id: string;
-  name: string;
-  owner_email: string;
-  members: RosterMember[];
-};
-
-export type ShareRecord = {
-  id: string;
-  student_id: string;
-  email: string;
-};
 
 export function fetchMe() {
   return request<{ viewer: ViewerInfo; email: string | null; displayName: string | null; picture: string | null }>(

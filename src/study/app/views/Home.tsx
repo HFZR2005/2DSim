@@ -1,11 +1,11 @@
+import type { ApplicationRecord } from '../api';
 import type {
-  ApplicationRecord,
   CalendarFeed,
   OwnedRoster,
   SessionRecord,
   StudentSummary,
   TestRecord,
-} from '../api';
+} from '../types';
 import { Avatar } from '../Avatar';
 import { dayOccupied, daySignals, formatLoggedAt, formatPercent, lastDays } from '../format';
 import { EvidenceCard, type EvidenceKind } from '../notes/EvidenceCard';

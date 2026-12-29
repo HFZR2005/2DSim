@@ -1,93 +1,24 @@
+import type { 
+  AccessKind,
+  AccessRow,
+  SessionRecord,
+  SessionRow,
+  StudentCalendar,
+  StudentRow,
+  StudentSummary,
+  SubjectStat,
+  TestRecord,
+  TestRow,
+  TopicStat,
+  UserRow,
+  
+} from './app/types';
 import { getBindings } from './env';
 import { randomJoinCode } from './joinCode';
 import { normalizePictureUrl } from './picture';
 import { sessionSignal, hasMeasuredSignal, trendFromSignals, type Confidence } from './signal';
 import { normalizeType } from './taskType';
 
-export type StudentRow = {
-  id: string;
-  display_name: string;
-  created_at: string;
-};
-
-export type SessionRow = {
-  id: string;
-  student_id: string;
-  subject: string;
-  topic: string;
-  type: string;
-  score: string | null;
-  confidence: string | null;
-  note: string | null;
-  created_at: string;
-};
-
-export type SessionRecord = SessionRow & { signal: number };
-
-export type StudentSummary = StudentRow & {
-  sessionCount: number;
-  testCount: number;
-  averageSignal: number | null;
-  lastStudied: string | null;
-  hasCalendar: boolean;
-  picture: string | null;
-};
-
-export type StudentCalendar = {
-  url: string | null;
-  ics: string | null;
-};
-
-export type TopicStat = {
-  name: string;
-  count: number;
-  averageSignal: number | null;
-  trend: 'up' | 'down' | 'flat';
-  lastStudied: string;
-};
-
-export type SubjectStat = {
-  subject: string;
-  count: number;
-  averageSignal: number | null;
-  topics: TopicStat[];
-  tracks: TopicStat[];
-};
-
-export type TestRow = {
-  id: string;
-  student_id: string;
-  subject: string;
-  track: string;
-  title: string;
-  type: string;
-  score: string | null;
-  confidence: string | null;
-  note: string | null;
-  created_at: string;
-};
-
-export type TestRecord = TestRow & { signal: number };
-
-export type AccessKind = 'staff' | 'adult' | 'self';
-
-export type UserRow = {
-  id: string;
-  email: string;
-  display_name: string;
-  google_sub: string;
-  picture: string | null;
-  created_at: string;
-};
-
-export type AccessRow = {
-  id: string;
-  user_id: string | null;
-  email: string;
-  student_id: string | null;
-  kind: AccessKind;
-  created_at: string;
-};
 
 export function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();

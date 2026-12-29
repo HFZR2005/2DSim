@@ -12,7 +12,8 @@ import { createEventModalPlugin } from '@schedule-x/event-modal';
 import { createCurrentTimePlugin } from '@schedule-x/current-time';
 import '@schedule-x/theme-default/dist/index.css';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { saveCalendarUrl, uploadCalendarIcs, type CalendarEvent, type CalendarFeed } from '../api';
+import { saveCalendarUrl, uploadCalendarIcs } from '../api';
+import type { CalendarEvent, CalendarFeed } from '../types';
 import { ActionButton, useActionStatus } from '../ActionButton';
 
 const TIMEZONE = 'Europe/London';

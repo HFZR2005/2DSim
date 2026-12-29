@@ -1,13 +1,7 @@
 import { useState } from 'preact/hooks';
 import { signalColor, hasMeasuredSignal } from '../../signal';
-import {
-  deleteSession,
-  deleteTest,
-  updateSessionNote,
-  updateTestNote,
-  type SessionRecord,
-  type TestRecord,
-} from '../api';
+import { deleteSession, deleteTest, updateSessionNote, updateTestNote } from '../api';
+import type { SessionRecord, TestRecord } from '../types';
 import { ActionButton, useActionStatus } from '../ActionButton';
 import { notePreview } from './markdown';
 import { NotePad } from './NotePad';

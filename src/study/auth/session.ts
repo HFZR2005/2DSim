@@ -6,8 +6,8 @@ import {
   listShareStudentIdsForEmail,
   listUserRoles,
   rosterStudentIdsForOwner,
-  type AccessRow,
 } from '../db';
+import type { AccessRow } from '../app/types';
 import { getAuthSecret } from '../env';
 import { parseCookie, STUDY_COOKIE, userIdFromToken } from './cookie';
 import {

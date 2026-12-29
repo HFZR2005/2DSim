@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { hasMeasuredSignal, signalColor } from '../signal';
-import type { SessionRecord, TestRecord } from './api';
+import type { SessionRecord, TestRecord } from './types';
 import { formatLoggedAt, formatPercent, formatWeek, localDayKey, startOfWeek } from './format';
 
 export type ProgressSeries = 'topic' | 'paper';

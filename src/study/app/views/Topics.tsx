@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
-import { deleteSubject, type SessionRecord, type SubjectStat, type TestRecord } from '../api';
+import { deleteSubject } from '../api';
+import type { SessionRecord, SubjectStat, TestRecord } from '../types';
 import { ActionButton, useActionStatus } from '../ActionButton';
 import {
   daysSince,

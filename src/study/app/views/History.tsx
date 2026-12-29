@@ -1,5 +1,5 @@
 import { useState } from 'preact/hooks';
-import type { SessionRecord, TestRecord } from '../api';
+import type { SessionRecord, TestRecord } from '../types';
 import {
   dayKey,
   dayOccupied,
