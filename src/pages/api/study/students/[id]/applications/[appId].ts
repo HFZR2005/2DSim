@@ -1,7 +1,7 @@
 import { withViewer } from '../../../../../../study/auth/guard';
 import { requireStudentAccess, requireStudentWrite } from '../../../../../../study/auth/session';
 import { json, readJson } from '../../../../../../study/http';
-import { getApplication, updateApplication } from '../../../../../../study/mcp/applications';
+import { deleteApplication, getApplication, updateApplication } from '../../../../../../study/mcp/applications';
 import { ToolError } from '../../../../../../study/mcp/errors';
 import { updateApplicationSchema } from '../../../../../../study/schemas';
 
@@ -52,5 +52,18 @@ export async function PATCH(context: {
       }
       throw error;
     }
+  });
+}
+
+export async function DELETE(context: { locals: App.Locals; params: { id: string; appId: string } }) {
+  return withViewer(context, async () => {
+    const studentId = context.params.id;
+    requireStudentWrite(context.locals, studentId);
+    const current = await getApplication(context.params.appId);
+    if (!current || current.student_id !== studentId) {
+      return json({ error: 'Application not found' }, 404);
+    }
+    await deleteApplication(current.id);
+    return json({ ok: true });
   });
 }

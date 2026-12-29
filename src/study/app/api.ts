@@ -328,6 +328,7 @@ export const APPLICATION_STAGES = [
   'applied',
   'online_test',
   'interview',
+  'waiting',
   'final',
   'offer',
   'rejected',
@@ -403,6 +404,12 @@ export function updateApplication(
       body: JSON.stringify(body),
     },
   );
+}
+
+export function deleteApplication(studentId: string, applicationId: string) {
+  return request<{ ok: boolean }>(`/api/study/students/${studentId}/applications/${applicationId}`, {
+    method: 'DELETE',
+  });
 }
 
 export async function uploadCalendarIcs(studentId: string, file: File) {

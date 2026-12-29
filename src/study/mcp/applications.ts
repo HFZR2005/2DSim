@@ -7,6 +7,7 @@ export const STAGES = [
   'applied',
   'online_test',
   'interview',
+  'waiting',
   'final',
   'offer',
   'rejected',
@@ -194,6 +195,10 @@ export async function updateApplication(
   const row = await getApplication(id);
   if (!row) throw notFound('Application not found');
   return row;
+}
+
+export async function deleteApplication(id: string): Promise<void> {
+  await db().prepare('DELETE FROM mcp_applications WHERE id = ?').bind(id).run();
 }
 
 function ymdStamp(iso: string): string {

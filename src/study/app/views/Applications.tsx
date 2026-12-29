@@ -3,6 +3,7 @@ import {
   APPLICATION_EVENT_TYPES,
   APPLICATION_STAGES,
   createApplication,
+  deleteApplication,
   updateApplication,
   type ApplicationEvent,
   type ApplicationEventType,
@@ -21,28 +22,36 @@ type Props = {
   onChanged: (rows: ApplicationRecord[]) => void;
 };
 
+type SortKey = 'company' | 'role' | 'stage' | 'next';
+type Sort = { key: SortKey; descending: boolean };
+
+const SORT_COLUMNS: { key: SortKey; label: string }[] = [
+  { key: 'company', label: 'Company' },
+  { key: 'role', label: 'Role' },
+  { key: 'stage', label: 'Stage' },
+  { key: 'next', label: 'Next' },
+];
+
 export function Applications({ studentId, studentName, applications, canWrite, onChanged }: Props) {
   const [showClosed, setShowClosed] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const [error, setError] = useState('');
+  const [query, setQuery] = useState('');
+  const [sort, setSort] = useState<Sort>({ key: 'next', descending: false });
 
-  const closedCount = applications.filter((row) => CLOSED_APPLICATION_STAGES.has(row.stage)).length;
+  const matches = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    return needle
+      ? applications.filter((row) => `${row.company} ${row.role}`.toLowerCase().includes(needle))
+      : applications;
+  }, [applications, query]);
+  const closedCount = matches.filter((row) => CLOSED_APPLICATION_STAGES.has(row.stage)).length;
   const visible = useMemo(() => {
     const rows = showClosed
-      ? applications
-      : applications.filter((row) => !CLOSED_APPLICATION_STAGES.has(row.stage));
-    return [...rows].sort((a, b) => {
-      const aClosed = CLOSED_APPLICATION_STAGES.has(a.stage) ? 1 : 0;
-      const bClosed = CLOSED_APPLICATION_STAGES.has(b.stage) ? 1 : 0;
-      if (aClosed !== bClosed) return aClosed - bClosed;
-      const at = a.next_event?.at;
-      const bt = b.next_event?.at;
-      if (at && bt) return at.localeCompare(bt);
-      if (at) return -1;
-      if (bt) return 1;
-      return a.company.localeCompare(b.company);
-    });
-  }, [applications, showClosed]);
+      ? matches
+      : matches.filter((row) => !CLOSED_APPLICATION_STAGES.has(row.stage));
+    return [...rows].sort((a, b) => compareRows(a, b, sort));
+  }, [matches, showClosed, sort]);
 
   if (!studentId) {
     return (
@@ -51,6 +60,10 @@ export function Applications({ studentId, studentName, applications, canWrite, o
         <p class="empty">Select a student first. Applications belong to one person.</p>
       </section>
     );
+  }
+
+  function sortBy(key: SortKey) {
+    setSort((current) => ({ key, descending: current.key === key && !current.descending }));
   }
 
   function replace(updated: ApplicationRecord) {
@@ -68,11 +81,23 @@ export function Applications({ studentId, studentName, applications, canWrite, o
             {closedCount > 0 && !showClosed ? ` · ${closedCount} closed` : ''}
           </p>
         </div>
-        {closedCount > 0 && (
-          <button type="button" class="chip" onClick={() => setShowClosed((open) => !open)}>
-            {showClosed ? 'Hide closed' : `Show closed (${closedCount})`}
-          </button>
-        )}
+        <div class="app-tools">
+          {closedCount > 0 && (
+            <button type="button" class="chip" onClick={() => setShowClosed((open) => !open)}>
+              {showClosed ? 'Hide closed' : `Show closed (${closedCount})`}
+            </button>
+          )}
+          {applications.length > 0 && (
+            <input
+              type="search"
+              class="app-search"
+              value={query}
+              placeholder="Search company or role"
+              aria-label="Search applications"
+              onInput={(event) => setQuery(event.currentTarget.value)}
+            />
+          )}
+        </div>
       </div>
       {error && <p class="study-error">{error}</p>}
 
@@ -80,10 +105,20 @@ export function Applications({ studentId, studentName, applications, canWrite, o
         <table>
           <thead>
             <tr>
-              <th>Company</th>
-              <th>Role</th>
-              <th>Stage</th>
-              <th>Next</th>
+              {SORT_COLUMNS.map(({ key, label }) => {
+                const active = sort.key === key;
+                return (
+                  <th
+                    key={key}
+                    aria-sort={active ? (sort.descending ? 'descending' : 'ascending') : undefined}
+                  >
+                    <button type="button" class="app-sort" onClick={() => sortBy(key)}>
+                      {label}
+                      <span aria-hidden="true">{active ? (sort.descending ? ' ↓' : ' ↑') : ''}</span>
+                    </button>
+                  </th>
+                );
+              })}
               <th>Notes</th>
               <th class="app-col-link">Link</th>
             </tr>
@@ -98,13 +133,14 @@ export function Applications({ studentId, studentName, applications, canWrite, o
                 open={openId === row.id}
                 onToggle={() => setOpenId((id) => (id === row.id ? null : row.id))}
                 onSaved={replace}
+                onDeleted={(id) => onChanged(applications.filter((item) => item.id !== id))}
                 onError={setError}
               />
             ))}
-            {visible.length === 0 && !canWrite && (
+            {visible.length === 0 && (query.trim() || !canWrite) && (
               <tr>
                 <td class="app-empty" colSpan={6}>
-                  {applications.length === 0 ? 'No applications yet.' : 'No open applications.'}
+                  {emptyMessage(applications.length, closedCount, query.trim())}
                 </td>
               </tr>
             )}
@@ -113,6 +149,7 @@ export function Applications({ studentId, studentName, applications, canWrite, o
                 studentId={studentId}
                 onCreated={(row) => {
                   onChanged([row, ...applications]);
+                  setQuery('');
                   setError('');
                 }}
                 onError={setError}
@@ -132,6 +169,7 @@ function ApplicationRow({
   open,
   onToggle,
   onSaved,
+  onDeleted,
   onError,
 }: {
   studentId: string;
@@ -140,6 +178,7 @@ function ApplicationRow({
   open: boolean;
   onToggle: () => void;
   onSaved: (row: ApplicationRecord) => void;
+  onDeleted: (id: string) => void;
   onError: (message: string) => void;
 }) {
   const [notes, setNotes] = useState(application.notes);
@@ -151,7 +190,7 @@ function ApplicationRow({
   const [editingNext, setEditingNext] = useState(false);
   const detail = useActionStatus();
   const closed = CLOSED_APPLICATION_STAGES.has(application.stage);
-  const urgency = eventUrgency(application.next_event?.at);
+  const urgency = eventUrgency(application);
 
   async function patch(body: Parameters<typeof updateApplication>[2]) {
     onError('');
@@ -305,10 +344,66 @@ function ApplicationRow({
                   ))}
               </ol>
             )}
+            {canWrite && (
+              <DeleteApplication studentId={studentId} application={application} onDeleted={onDeleted} />
+            )}
           </td>
         </tr>
       )}
     </>
+  );
+}
+
+function DeleteApplication({
+  studentId,
+  application,
+  onDeleted,
+}: {
+  studentId: string;
+  application: ApplicationRecord;
+  onDeleted: (id: string) => void;
+}) {
+  const action = useActionStatus();
+  const [armed, setArmed] = useState(false);
+
+  async function remove() {
+    try {
+      await action.run(() => deleteApplication(studentId, application.id));
+      onDeleted(application.id);
+    } catch {
+      return;
+    }
+  }
+
+  if (!armed) {
+    return (
+      <button type="button" class="text-btn danger" onClick={() => setArmed(true)}>
+        Delete application
+      </button>
+    );
+  }
+
+  return (
+    <div class="subject-delete-confirm">
+      <p>
+        This deletes {application.company} ({application.role}), its notes and history. It cannot be undone.
+      </p>
+      <div class="subject-delete-actions">
+        <button type="button" class="text-btn" disabled={action.busy} onClick={() => setArmed(false)}>
+          Cancel
+        </button>
+        <ActionButton
+          type="button"
+          class="text-btn danger"
+          status={action.status}
+          idle="Delete"
+          loading="Deleting"
+          ok="Deleted"
+          error="Couldn't delete"
+          onClick={() => void remove()}
+        />
+      </div>
+    </div>
   );
 }
 
@@ -449,6 +544,32 @@ function StageSelect({
       </select>
     </label>
   );
+}
+
+function compareRows(a: ApplicationRecord, b: ApplicationRecord, { key, descending }: Sort): number {
+  // Closed rows and rows with no upcoming date stay at the bottom in either direction.
+  const closed =
+    Number(CLOSED_APPLICATION_STAGES.has(a.stage)) - Number(CLOSED_APPLICATION_STAGES.has(b.stage));
+  if (closed) return closed;
+  let order = 0;
+  if (key === 'next') {
+    const at = eventUrgency(a) === 'none' ? undefined : a.next_event?.at;
+    const bt = eventUrgency(b) === 'none' ? undefined : b.next_event?.at;
+    if (at && bt) order = new Date(at).getTime() - new Date(bt).getTime();
+    else if (at || bt) return at ? -1 : 1;
+  } else if (key === 'stage') {
+    order = APPLICATION_STAGES.indexOf(a.stage) - APPLICATION_STAGES.indexOf(b.stage);
+  } else {
+    order = a[key].localeCompare(b[key]);
+  }
+  if (order) return descending ? -order : order;
+  return a.company.localeCompare(b.company);
+}
+
+function emptyMessage(total: number, hiddenClosed: number, query: string): string {
+  if (total === 0) return 'No applications yet.';
+  if (!query) return 'No open applications.';
+  return hiddenClosed > 0 ? `Only closed applications match “${query}”.` : `No applications match “${query}”.`;
 }
 
 function eventFromInputs(type: ApplicationEventType, local: string): ApplicationEvent | null {

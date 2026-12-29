@@ -541,6 +541,43 @@ h2 {
   font-size: 0.9rem;
 }
 
+.app-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.app-search {
+  width: 220px;
+  max-width: 100%;
+  border: 1px solid var(--study-line);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 0.88rem;
+  background: var(--study-card);
+  color: var(--study-ink);
+}
+
+.app-sort {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.app-sort:hover,
+.app-db th[aria-sort] .app-sort {
+  color: var(--study-ink);
+}
+
 .app-db {
   overflow-x: auto;
   background: var(--study-card);
@@ -775,6 +812,11 @@ h2 {
   color: #5b3cc4;
 }
 
+.app-stage.is-waiting {
+  background: #d9f3f2;
+  color: #0f6666;
+}
+
 .app-stage.is-final {
   background: #dce8ff;
   color: #1d4ed8;
@@ -873,6 +915,11 @@ h2 {
 .app-detail-form p {
   margin: 0;
   color: var(--study-ink);
+}
+
+.app-detail td > .text-btn.danger {
+  display: block;
+  margin-top: 12px;
 }
 
 .app-history {

@@ -136,7 +136,7 @@ export function Home({
   const occupied = dayOccupied(recent.map((entry) => entry.item));
   const openApplications = applications.filter((row) => !CLOSED_APPLICATION_STAGES.has(row.stage));
   const upcoming = openApplications
-    .filter((row) => row.next_event?.at)
+    .filter((row) => eventUrgency(row) !== 'none')
     .sort((a, b) => (a.next_event?.at ?? '').localeCompare(b.next_event?.at ?? ''))
     .slice(0, 4);
 
@@ -210,7 +210,7 @@ export function Home({
                         <span class={`app-stage is-${row.stage}`}>{STAGE_LABEL[row.stage]}</span>
                       </td>
                       <td>
-                        <span class={`app-next is-${eventUrgency(row.next_event?.at)}`}>
+                        <span class={`app-next is-${eventUrgency(row)}`}>
                           {row.next_event
                             ? `${formatLoggedAt(row.next_event.at)} · ${EVENT_LABEL[row.next_event.type]}`
                             : '—'}
